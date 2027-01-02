@@ -168,13 +168,16 @@ describe('OverflowMenu', () => {
 	});
 
 	test('translates link labels when switching languages', async () => {
-		currentLocale = 'es';
-		notifyLocaleChange();
 		const user = userEvent.setup();
 		const { button } = renderOverflowMenu({ links: mockLinks });
-
-		expect(button).toHaveAccessibleName('Más opciones de navegación');
+		expect(button).toHaveAccessibleName('More navigation options');
 		await user.click(button);
+		expect(await screen.findByRole('dialog', { name: 'Navigation options' })).toBeInTheDocument();
+		expect(await screen.findByRole('link', { name: 'About' })).toBeInTheDocument();
+
+		currentLocale = 'es';
+		notifyLocaleChange();
+		await waitFor(() => expect(button).toHaveAccessibleName('Más opciones de navegación'));
 
 		expect(
 			await screen.findByRole('dialog', { name: 'Opciones de navegación' })
